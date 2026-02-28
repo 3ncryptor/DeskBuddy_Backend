@@ -1,0 +1,141 @@
+// DeskBuddy V2 — Prisma Schema
+// 7 Models: User, Event, Checkpoint, Participant, EventRole, ParticipantCheckpoint, ScanLog
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+// ─── Enums ───────────────────────────────────────────────
+
+enum Role {
+  admin
+  volunteer
+}
+
+// ─── Models ──────────────────────────────────────────────
+
+model User {
+  id            String   @id @default(uuid()) @db.Uuid
+  email         String   @unique
+  name          String
+  password_hash String
+  created_at    DateTime @default(now()) @db.Timestamptz()
+
+  // Relations
+  created_events     Event[]                 @relation("EventCreator")
+  event_roles        EventRole[]
+  completed_checks   ParticipantCheckpoint[] @relation("CompletedBy")
+  scan_logs          ScanLog[]
+
+  @@map("users")
+}
+
+model Event {
+  id              String   @id @default(uuid()) @db.Uuid
+  name            String
+  created_by      String   @db.Uuid
+  optional_fields String[]
+  webhook_secret  String
+  qr_secret       String
+  is_active       Boolean  @default(true)
+  created_at      DateTime @default(now()) @db.Timestamptz()
+
+  // Relations
+  creator      User          @relation("EventCreator", fields: [created_by], references: [id])
+  checkpoints  Checkpoint[]
+  participants Participant[]
+  event_roles  EventRole[]
+
+  @@map("events")
+}
+
+model Checkpoint {
+  id       String @id @default(uuid()) @db.Uuid
+  event_id String @db.Uuid
+  name     String
+  position Int
+
+  // Relations
+  event                    Event                   @relation(fields: [event_id], references: [id], onDelete: Cascade)
+  participant_checkpoints  ParticipantCheckpoint[]
+  scan_logs                ScanLog[]
+
+  @@unique([event_id, position])
+  @@map("checkpoints")
+}
+
+model Participant {
+  id               String    @id @default(uuid()) @db.Uuid
+  event_id         String    @db.Uuid
+  student_id       String?
+  name             String
+  email            String?
+  participant_data Json?     @db.JsonB
+  visitor_count    Int       @default(0)
+  qr_token         String?
+  idempotency_key  String?
+  email_sent       Boolean   @default(false)
+  email_sent_at    DateTime? @db.Timestamptz()
+  created_at       DateTime  @default(now()) @db.Timestamptz()
+
+  // Relations
+  event                    Event                   @relation(fields: [event_id], references: [id], onDelete: Cascade)
+  participant_checkpoints  ParticipantCheckpoint[]
+  scan_logs                ScanLog[]
+
+  @@unique([event_id, idempotency_key])
+  @@map("participants")
+}
+
+model EventRole {
+  id       String @id @default(uuid()) @db.Uuid
+  user_id  String @db.Uuid
+  event_id String @db.Uuid
+  role     Role
+
+  // Relations
+  user  User  @relation(fields: [user_id], references: [id], onDelete: Cascade)
+  event Event @relation(fields: [event_id], references: [id], onDelete: Cascade)
+
+  @@unique([user_id, event_id])
+  @@map("event_roles")
+}
+
+model ParticipantCheckpoint {
+  id             String    @id @default(uuid()) @db.Uuid
+  participant_id String    @db.Uuid
+  checkpoint_id  String    @db.Uuid
+  completed      Boolean   @default(false)
+  completed_at   DateTime? @db.Timestamptz()
+  completed_by   String?   @db.Uuid
+
+  // Relations
+  participant  Participant @relation(fields: [participant_id], references: [id], onDelete: Cascade)
+  checkpoint   Checkpoint  @relation(fields: [checkpoint_id], references: [id], onDelete: Cascade)
+  completedBy  User?       @relation("CompletedBy", fields: [completed_by], references: [id])
+
+  @@unique([participant_id, checkpoint_id])
+  @@map("participant_checkpoints")
+}
+
+model ScanLog {
+  id             String   @id @default(uuid()) @db.Uuid
+  participant_id String   @db.Uuid
+  checkpoint_id  String   @db.Uuid
+  scanned_by     String   @db.Uuid
+  was_duplicate  Boolean
+  scanned_at     DateTime @default(now()) @db.Timestamptz()
+
+  // Relations
+  participant Participant @relation(fields: [participant_id], references: [id], onDelete: Cascade)
+  checkpoint  Checkpoint  @relation(fields: [checkpoint_id], references: [id], onDelete: Cascade)
+  scanner     User        @relation(fields: [scanned_by], references: [id])
+
+  @@map("scan_logs")
+}

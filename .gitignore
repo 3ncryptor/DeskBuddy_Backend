@@ -266,3 +266,5 @@ backups/
 .env.production
 .env.staging
 .env.testing
+
+/src/generated/prisma
