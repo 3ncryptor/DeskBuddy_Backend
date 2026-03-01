@@ -164,7 +164,7 @@ const sendQREmail = async (participant, event) => {
 
     // Build mail options with CID inline attachment
     const mailOptions = {
-      from: `"DeskBuddy" <${env.SMTP_FROM}>`,
+      from: env.SMTP_FROM,
       to: participant.email,
       subject: `${event.name} — Your QR Code`,
       html,
@@ -195,7 +195,8 @@ const sendQREmail = async (participant, event) => {
     logger.info('Participant email_sent flag updated', logCtx);
   } catch (error) {
     logger.error('sendQREmail failed', { ...logCtx, error: error.message, stack: error.stack });
-    // Do NOT re-throw — this is called fire-and-forget from the webhook
+    // Re-throw so callers (bulk import, etc.) can track failures accurately
+    throw error;
   }
 };
 

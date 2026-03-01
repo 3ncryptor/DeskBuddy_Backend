@@ -77,7 +77,6 @@ model Participant {
   name             String
   email            String?
   participant_data Json?     @db.JsonB
-  visitor_count    Int       @default(0)
   qr_token         String?
   idempotency_key  String?
   email_sent       Boolean   @default(false)

@@ -27,7 +27,6 @@ const updateParticipantSchema = z.object({
   name: z.string().min(1).optional(),
   email: z.string().email().optional(),
   student_id: z.string().optional(),
-  visitor_count: z.number().int().min(0).optional(),
   participant_data: z.record(z.string(), z.any()).optional(),
 });
 
@@ -140,7 +139,6 @@ const getParticipants = async (req, res, next) => {
           p.email,
           p.student_id,
           p.participant_data,
-          p.visitor_count,
           p.qr_token IS NOT NULL AS has_qr,
           p.email_sent,
           p.email_sent_at,
@@ -171,7 +169,6 @@ const getParticipants = async (req, res, next) => {
           p.email,
           p.student_id,
           p.participant_data,
-          p.visitor_count,
           p.qr_token IS NOT NULL AS has_qr,
           p.email_sent,
           p.email_sent_at,
@@ -258,7 +255,7 @@ const getParticipant = async (req, res, next) => {
  * PUT /api/events/:eventId/participants/:participantId
  *
  * JSONB merge update: participant_data = participant_data || $1
- * Plus top-level field updates (name, email, student_id, visitor_count).
+ * Plus top-level field updates (name, email, student_id).
  * Requires: authenticateToken + requireAdminRole
  */
 const updateParticipant = async (req, res, next) => {
@@ -281,7 +278,6 @@ const updateParticipant = async (req, res, next) => {
     if (updates.name !== undefined) data.name = updates.name;
     if (updates.email !== undefined) data.email = updates.email;
     if (updates.student_id !== undefined) data.student_id = updates.student_id;
-    if (updates.visitor_count !== undefined) data.visitor_count = updates.visitor_count;
 
     // JSONB merge for participant_data
     if (updates.participant_data !== undefined) {
@@ -302,7 +298,6 @@ const updateParticipant = async (req, res, next) => {
         email: true,
         student_id: true,
         participant_data: true,
-        visitor_count: true,
         email_sent: true,
         email_sent_at: true,
         created_at: true,

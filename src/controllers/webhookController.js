@@ -110,7 +110,7 @@ const handleWebhook = async (req, res, next) => {
     }
 
     // 6. Validate extra fields against event.optional_fields
-    const knownFields = ['name', 'email', 'student_id', 'idempotency_key', 'visitor_count'];
+    const knownFields = ['name', 'email', 'student_id', 'idempotency_key'];
     const optionalFieldsAllowed = event.optional_fields || [];
 
     const extraFields = Object.keys(body).filter(
@@ -146,7 +146,6 @@ const handleWebhook = async (req, res, next) => {
         email: body.email || null,
         student_id: body.student_id || null,
         participant_data: Object.keys(participantData).length > 0 ? participantData : undefined,
-        visitor_count: typeof body.visitor_count === 'number' ? body.visitor_count : 0,
         idempotency_key: body.idempotency_key || null,
       },
     });

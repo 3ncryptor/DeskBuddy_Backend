@@ -63,7 +63,8 @@ app.use('/api/events', require('./routes/events'));
 // Phase 04: Webhook routes — ACTIVE (mounted above, before express.json())
 // Phase 06: Scan routes — ACTIVE (nested under /api/events/:eid/checkpoints/:cid/scan)
 // Phase 07: Participant routes — ACTIVE (nested under /api/events/:eid/participants)
-// Phase 08: (analytics routes nested under events)
+// Phase 08: Analytics routes — ACTIVE (nested under /api/events/:eid/analytics)
+// Bulk Import: CSV upload + bulk email — ACTIVE (nested under /api/events/:eid/bulk-import, bulk-email)
 
 // ── Health Checks ───────────────────────────────────────────────
 

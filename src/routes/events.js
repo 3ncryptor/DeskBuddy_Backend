@@ -5,6 +5,7 @@
  * Phase 05: Fallback email resend.
  * Phase 06: Scan flow (nested under events/checkpoints).
  * Phase 07: Participant CRUD (nested under events/participants).
+ * Phase 08: Analytics (nested under events/analytics).
  *
  * Middleware chain per the V2 spec:
  *   authenticateToken → requireEventAccess → requireAdminRole (where needed)
@@ -37,6 +38,29 @@ const {
   handleScan,
   scanSchema,
 } = require('../controllers/scanController');
+
+const {
+  getSummary,
+  getPending,
+} = require('../controllers/analyticsController');
+
+const {
+  bulkImport,
+  bulkResendEmails,
+} = require('../controllers/bulkImportController');
+
+const multer = require('multer');
+const upload = multer({
+  storage: multer.memoryStorage(),
+  limits: { fileSize: 10 * 1024 * 1024 }, // 10 MB
+  fileFilter: (_req, file, cb) => {
+    if (file.mimetype === 'text/csv' || file.originalname.toLowerCase().endsWith('.csv')) {
+      cb(null, true);
+    } else {
+      cb(new Error('Only CSV files are allowed'), false);
+    }
+  },
+});
 
 const { authenticateToken } = require('../middleware/auth');
 const { requireEventAccess, requireAdminRole } = require('../middleware/eventAccess');
@@ -87,5 +111,23 @@ router.get('/:eventId/participants/:participantId', requireAdminRole, getPartici
 
 // PUT /api/events/:eventId/participants/:participantId — update participant (admin only)
 router.put('/:eventId/participants/:participantId', requireAdminRole, validate(updateParticipantSchema), updateParticipant);
+
+// ── Analytics (Phase 08) ────────────────────────────────────────
+
+// GET /api/events/:eventId/analytics/summary — checkpoint completion counts (any role)
+router.get('/:eventId/analytics/summary', requireEventAccess, getSummary);
+
+// GET /api/events/:eventId/analytics/pending — participants pending a checkpoint (any role)
+router.get('/:eventId/analytics/pending', requireEventAccess, getPending);
+
+// ── Bulk Import & Bulk Email (Fallback) ─────────────────────────
+
+// POST /api/events/:eventId/bulk-import — CSV upload + register participants (admin only)
+// Query: ?send_email=true to also dispatch QR emails
+router.post('/:eventId/bulk-import', requireAdminRole, upload.single('file'), bulkImport);
+
+// POST /api/events/:eventId/bulk-email — re-send QR emails to unsent participants (admin only)
+// Query: ?filter=unsent|all  &batch_size=10  &batch_delay=3000
+router.post('/:eventId/bulk-email', requireAdminRole, bulkResendEmails);
 
 module.exports = router;
