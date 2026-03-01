@@ -20,6 +20,11 @@ const {
   assignVolunteerSchema,
 } = require('../controllers/eventController');
 
+const {
+  resendEmail,
+  resendEmailSchema,
+} = require('../controllers/participantController');
+
 const { authenticateToken } = require('../middleware/auth');
 const { requireEventAccess, requireAdminRole } = require('../middleware/eventAccess');
 const validate = require('../middleware/validate');
@@ -48,5 +53,10 @@ router.post('/:eventId/volunteers', requireAdminRole, validate(assignVolunteerSc
 
 // DELETE /api/events/:eventId/volunteers/:userId — remove volunteer (admin only)
 router.delete('/:eventId/volunteers/:userId', requireAdminRole, removeVolunteer);
+
+// ── Email Resend (Phase 05) ─────────────────────────────────────
+
+// POST /api/events/:eventId/resend-email — fallback email resend (any role)
+router.post('/:eventId/resend-email', requireEventAccess, validate(resendEmailSchema), resendEmail);
 
 module.exports = router;

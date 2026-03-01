@@ -35,6 +35,10 @@ app.use(
   })
 );
 
+// Phase 04: Webhook — MUST be mounted BEFORE express.json() so the
+// controller receives a raw Buffer for HMAC-SHA256 verification.
+app.use('/api/webhook', express.raw({ type: '*/*' }), require('./routes/webhook'));
+
 app.use(express.json({ limit: '10mb' }));
 app.use(express.urlencoded({ extended: true, limit: '10mb' }));
 
@@ -56,7 +60,7 @@ app.use((req, res, next) => {
 app.use('/api/auth', require('./routes/auth'));
 // Phase 03: Event routes — ACTIVE
 app.use('/api/events', require('./routes/events'));
-// Phase 04: app.use('/api/webhook', express.raw({ type: '*/*' }), require('./routes/webhook'));
+// Phase 04: Webhook routes — ACTIVE (mounted above, before express.json())
 // Phase 06: (scan routes nested under events/checkpoints)
 // Phase 07: (participant routes nested under events)
 // Phase 08: (analytics routes nested under events)
