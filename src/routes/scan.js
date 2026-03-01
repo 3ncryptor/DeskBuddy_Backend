@@ -1,37 +1,15 @@
-const express = require("express");
+/**
+ * DeskBuddy V2 — Scan Routes (stub)
+ *
+ * Scan endpoint is mounted directly in events.js as a nested route:
+ *   POST /api/events/:eventId/checkpoints/:checkpointId/scan
+ *
+ * This file exists only to prevent import errors from V1 references.
+ * See src/routes/events.js for the actual route definition.
+ * V1 code preserved in scan.v1.bak.js.
+ */
+
+const express = require('express');
 const router = express.Router();
-const {
-  scanArrival,
-  scanHostel,
-  scanDocuments,
-  scanKit,
-  updateVisitorCount
-} = require("../controllers/scanController");
-const paymentService = require("../services/paymentService");
-
-router.post("/arrival", scanArrival);
-router.post("/arrival/visitors", updateVisitorCount);
-router.post("/hostel", scanHostel);
-router.post("/documents", scanDocuments);
-router.post("/kit", scanKit);
-
-router.get("/payment/:studentId", async (req, res) => {
-  const { studentId } = req.params;
-  
-  const result = await paymentService.getPaymentData(studentId);
-  
-  if (result.success) {
-    res.json({ 
-      dueAmount: result.dueAmount,
-      success: true 
-    });
-  } else {
-    res.status(500).json({ 
-      error: 'Error fetching payment data', 
-      details: result.error,
-      success: false 
-    });
-  }
-});
 
 module.exports = router;

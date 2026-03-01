@@ -61,8 +61,8 @@ app.use('/api/auth', require('./routes/auth'));
 // Phase 03: Event routes — ACTIVE
 app.use('/api/events', require('./routes/events'));
 // Phase 04: Webhook routes — ACTIVE (mounted above, before express.json())
-// Phase 06: (scan routes nested under events/checkpoints)
-// Phase 07: (participant routes nested under events)
+// Phase 06: Scan routes — ACTIVE (nested under /api/events/:eid/checkpoints/:cid/scan)
+// Phase 07: Participant routes — ACTIVE (nested under /api/events/:eid/participants)
 // Phase 08: (analytics routes nested under events)
 
 // ── Health Checks ───────────────────────────────────────────────
